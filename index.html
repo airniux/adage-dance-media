@@ -436,6 +436,7 @@ fbq('track','PageView');
           <label for="f-msg">Details</label>
           <textarea id="f-msg" name="msg" placeholder="Studio or location, number of dancers, anything else I should know"></textarea>
         </div>
+        <div class="field"><div class="h-captcha" data-captcha="true" data-theme="dark"></div></div>
         <button class="send" id="sendBtn" type="submit">Get my quote</button>
         <p class="form-status" id="formStatus" aria-live="polite"></p>
       </form>
@@ -495,10 +496,13 @@ fbq('track','PageView');
     var v=function(id){ return document.getElementById(id).value.trim(); };
     if(!v('f-name')||!v('f-reach')){ status.textContent='Please add your name and a way to reach you.'; return; }
     if(f.botcheck.checked){ return; }
+    var hcEl=f.querySelector('[name="h-captcha-response"]'); var hc=hcEl?hcEl.value:'';
+    if(!hc){ status.textContent='Please tick the \u201cI am human\u201d box above the button.'; return; }
     var payload={ access_key:WEB3FORMS_KEY, subject:'New inquiry — '+v('f-type')+' — '+v('f-name'), from_name:'Adage Dance Media website',
       name:v('f-name'), reach:v('f-reach'), planning:v('f-type'), date:v('f-date')||'(none given)', details:v('f-msg')||'(none)' };
     try{ var q=new URLSearchParams(location.search); payload.source=q.get('utm_source')?(q.get('utm_source')+' / '+(q.get('utm_campaign')||'')):'direct or organic'; }catch(_){}
     if(/\S+@\S+\.\S+/.test(v('f-reach'))) payload.email=v('f-reach');
+    payload['h-captcha-response']=hc;
     btn.disabled=true; btn.textContent='Sending…'; status.textContent='';
     fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(payload)})
       .then(function(r){ return r.json().then(function(j){ return {ok:r.ok,j:j}; }); })
@@ -527,6 +531,7 @@ fbq('track','PageView');
     } else { fallback(); }
   });
 </script>
+<script src="https://web3forms.com/client/script.js" async defer></script>
 
 </body>
 </html>
